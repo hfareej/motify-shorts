@@ -14,9 +14,55 @@ voice) is downloaded once to ./models and reused on every run.
 
 Usage: python generate_voice.py "Full caption text" output.wav [voice_name]
 """
+import base64
 import os
+import random
+import re
 import subprocess
 import sys
+import time
+import wave
+
+import requests
+
+TTS_MODEL = os.environ.get("GEMINI_TTS_MODEL", "gemini-3.8-flash-tts")
+TTS_VOICES = ["Charon", "Orus", "Fenrir", "Algenib"]  # deep, warm male voices
+STYLE = ("Speak as a warm, calm, deeply inspiring motivational speaker with real emotion. "
+         "Natural pacing, meaningful pauses between phrases, slightly slower than normal, "
+         "emphasise the key words. Say: ")
+
+
+def gemini_tts(text: str, out_path: str) -> bool:
+    key = os.environ.get("GEMINI_API_KEY", "").split()
+    if not key:
+        return False
+    key = key[-1]
+    text = re.sub(r"\*+", "", text)
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{TTS_MODEL}:generateContent?key={key}"
+    body = {
+        "contents": [{"parts": [{"text": STYLE + text}]}],
+        "generationConfig": {
+            "responseModalities": ["AUDIO"],
+            "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": random.choice(TTS_VOICES)}}},
+        },
+    }
+    for attempt in range(3):
+        try:
+            r = requests.post(url, json=body, timeout=180)
+            r.raise_for_status()
+            part = r.json()["candidates"][0]["content"]["parts"][0]["inlineData"]
+            data = base64.b64decode(part["data"])
+            if data[:4] == b"RIFF":
+                open(out_path, "wb").write(data)
+            else:  # raw 24kHz 16-bit mono PCM
+                with wave.open(out_path, "wb") as wf:
+                    wf.setnchannels(1); wf.setsampwidth(2); wf.setframerate(24000)
+                    wf.writeframes(data)
+            return True
+        except Exception as e:  # noqa
+            print(f"Gemini TTS attempt {attempt+1} failed: {e}")
+            time.sleep(5 * (attempt + 1))
+    return False
 
 MODELS_DIR = os.path.join(os.path.dirname(__file__), "..", "models")
 DEFAULT_VOICE = "en_US-amy-medium"
@@ -54,5 +100,9 @@ if __name__ == "__main__":
     text = sys.argv[1]
     out_path = sys.argv[2]
     voice_name = sys.argv[3] if len(sys.argv) > 3 else DEFAULT_VOICE
+    if gemini_tts(text, out_path):
+        print(f"Saved expressive Gemini voice-over to {out_path}")
+        sys.exit(0)
+    print("Falling back to Piper")
     generate(text, out_path, voice_name)
     print(f"Saved voice-over to {out_path} using voice={voice_name}")
