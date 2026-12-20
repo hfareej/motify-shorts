@@ -45,9 +45,23 @@ def tokenize(line):
     return tokens
 
 
-def word_run(word, emphasized):
+# Word colours (ASS uses BGR order). Each word gets its own colour.
+PALETTE = ["&H0038D8FF&",  # yellow
+           "&H009A4FFF&",  # hot pink
+           "&H00FFE03D&",  # cyan
+           "&H004FFF7C&",  # lime
+           "&H002B8AFF&",  # orange
+           "&H00FF7DC7&",  # purple
+           "&H00FFFFFF&"]  # white
+
+
+def word_color(idx, emphasized):
+    return PALETTE[idx % 6]  # cycles 6 bright colours; neighbours never match
+
+
+def word_run(word, emphasized, idx):
     size = EMPH_FS if emphasized else BASE_FS
-    return f"{{\\fs{size}}}{word}"
+    return f"{{\\fs{size}\\c{word_color(idx, emphasized)}}}{word}"
 
 
 def build_ass(lines, duration, ass_path, font="Poppins"):
@@ -67,8 +81,8 @@ PlayResY: 1920
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, OutlineColour, BackColour, Bold, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV
-Style: White,{font},{BASE_FS},&H00FFFFFF,&H00000000,&HB0000000,1,3,5,0,5,60,60,740
-Style: Yellow,{font},{BASE_FS},&H0038D0FE,&H00000000,&HB0000000,1,3,5,0,5,60,60,740
+Style: White,{font},{BASE_FS},&H00FFFFFF,&H00000000,&H80000000,1,1,7,3,5,60,60,740
+Style: Yellow,{font},{BASE_FS},&H0038D0FE,&H00000000,&H80000000,1,1,7,3,5,60,60,740
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -81,6 +95,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         return f"{h:d}:{m:02d}:{s:05.2f}"
 
     events = []
+    gidx = 0
     for i, line in enumerate(lines):
         line_start = i * per_line
         line_end = (i + 1) * per_line
@@ -96,16 +111,18 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             seg_dur_ms = int((seg_end - seg_start) * 1000)
             pop_dur = min(150, max(60, seg_dur_ms // 3))
 
-            built = " ".join(word_run(w, e) for w, e in words[:wi])
+            built = " ".join(word_run(w, e, gidx + j) for j, (w, e) in enumerate(words[:wi]))
             new_word, new_emph = words[wi]
             size = EMPH_FS if new_emph else BASE_FS
             prefix = f"{built} " if built else ""
             pop_tag = (
-                f"{{\\fs{size}\\fscx55\\fscy55\\alpha&HFF&"
-                f"\\t(0,{pop_dur},\\fscx110\\fscy110\\alpha&H00&)"
-                f"\\t({pop_dur},{pop_dur+80},\\fscx100\\fscy100)}}"
+                f"{{\\fs{size}\\c{word_color(gidx + wi, new_emph)}\\fscx40\\fscy40\\alpha&HFF&"
+                f"\\t(0,{pop_dur},\\fscx128\\fscy128\\alpha&H00&)"
+                f"\\t({pop_dur},{pop_dur+110},\\fscx100\\fscy100)}}"
             )
             text = f"{prefix}{pop_tag}{new_word}"
+            if wi == k - 1:
+                gidx += k
             events.append(
                 f"Dialogue: 0,{fmt_time(seg_start)},{fmt_time(seg_end)},{style},,0,0,0,,{text}"
             )
@@ -121,6 +138,14 @@ def build_slideshow(images, per_image_len, fps=30):
     inputs = []
     scale_filters = []
     for i, img in enumerate(images):
+        if img.lower().endswith((".mp4", ".mov", ".webm")):
+            inputs += ["-stream_loop", "-1", "-t", str(per_image_len), "-i", img]
+            scale_filters.append(
+                f"[{i}:v]scale=1080:1920:force_original_aspect_ratio=increase,"
+                f"crop=1080:1920,setsar=1,fps={fps},format=yuv420p,"
+                f"eq=brightness=-0.07:saturation=1.1,setpts=PTS-STARTPTS[v{i}]"
+            )
+            continue
         inputs += ["-loop", "1", "-t", str(per_image_len), "-i", img]
         zoom_dir = "zoom+0.0008" if i % 2 == 0 else "zoom-0.0008"
         # keep zoom within a sane range either way

@@ -32,8 +32,9 @@ def process_idea(idea: dict) -> list:
     num_images = 3
 
     # 1. Slideshow images (free, royalty-free, via Pexels Photos API)
-    run([sys.executable, f"{SCRIPTS}/fetch_images.py", idea["visual_keyword"], str(num_images), img_prefix])
-    images_csv = ",".join(f"{img_prefix}_{i}.jpg" for i in range(num_images))
+    images_csv = subprocess.check_output(
+        [sys.executable, f"{SCRIPTS}/fetch_media.py", idea["visual_keyword"], str(num_images), f"{WORK}/media"]
+    ).decode().strip().splitlines()[-1]
 
     # 2. Voice-over (free, open-source, via Piper TTS)
     run([sys.executable, f"{SCRIPTS}/generate_voice.py", idea["caption_full"], voice_path])
