@@ -11,6 +11,9 @@ import subprocess
 import sys
 import traceback
 
+sys.path.insert(0, os.path.dirname(__file__))
+from icon_bank import choose  # noqa: E402
+
 SCRIPTS = os.path.dirname(__file__)
 WORK = "/tmp/run"
 
@@ -29,7 +32,10 @@ def process_idea(idea: dict) -> list:
     voice_path = f"{WORK}/voice.wav"
     out_path = f"{WORK}/final.mp4"
     img_prefix = f"{WORK}/img"
-    num_images = 3
+    mood = idea.get("mood", "energetic")
+    if mood not in ("energetic", "sad", "calm"):
+        mood = "energetic"
+    num_images = {"energetic": 5, "sad": 3, "calm": 3}[mood]
 
     # 1. Slideshow images (free, royalty-free, via Pexels Photos API)
     images_csv = subprocess.check_output(
@@ -37,16 +43,18 @@ def process_idea(idea: dict) -> list:
     ).decode().strip().splitlines()[-1]
 
     # 2. Voice-over (free, open-source, via Piper TTS)
-    run([sys.executable, f"{SCRIPTS}/generate_voice.py", idea["caption_full"], voice_path])
+    run([sys.executable, f"{SCRIPTS}/generate_voice.py", idea["caption_full"], voice_path, "en_US-amy-medium", mood])
 
     # 3. Background music (local royalty-free file you committed)
-    music_path = subprocess.check_output([sys.executable, f"{SCRIPTS}/pick_music.py"]).decode().strip()
+    music_path = subprocess.check_output([sys.executable, f"{SCRIPTS}/pick_music.py", mood]).decode().strip()
+
+    icons = choose(idea.get("icons"), len(idea["lines"]), mood)
 
     # 4. Assemble final slideshow video with synced, variable-size captions
     run([
         sys.executable, f"{SCRIPTS}/generate_video.py",
         images_csv, voice_path, music_path,
-        json.dumps(idea["lines"]), BRAND_TEXT, out_path,
+        json.dumps(idea["lines"]), BRAND_TEXT, out_path, mood, ",".join(icons),
     ])
 
     full_caption = f"{idea['caption_full']}\n\n{idea['hashtags']}"

@@ -29,6 +29,8 @@ import sys
 
 import requests
 
+from icon_bank import names_for_prompt
+
 GEMINI_API_KEY = os.environ["GEMINI_API_KEY"]
 MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash")
 IDEAS_PATH = os.path.join(os.path.dirname(__file__), "..", "content", "ideas.json")
@@ -55,9 +57,17 @@ Return exactly {count} NEW ideas as a JSON array. Each item must have:
 - "lines": the same caption split into 3-6 short phrases for on-screen
   captions, in reading order (array of strings)
 - "hashtags": 5 relevant hashtags, space-separated, starting with # (string)
-- "visual_keyword": 2-4 words describing a calm, universal background photo
-  mood that fits the caption, for an image search (string, e.g. "lone tree
-  storm" or "sunrise over hills")
+- "icons": array with exactly ONE icon name per entry of "lines" (same order),
+  each a small illustration that visually matches that phrase. Use ONLY names
+  from this list: {icon_names}
+- "mood": exactly one of "energetic" (fired-up, push-harder, discipline, hustle,
+  comeback, winning), "sad" (heartbreak, love failure, loss, loneliness,
+  regret, healing — a quiet, melancholic feel) or "calm" (peace, patience,
+  gratitude, gentle hope). Pick what the caption truly feels like.
+- "visual_keyword": 2-4 words for a stock VIDEO search whose footage matches
+  the mood. energetic: dynamic motion, e.g. "running sunrise city", "boxing
+  training gym", "mountain climbing". sad: e.g. "rain window night", "lonely
+  road fog", "empty street evening". calm: e.g. "ocean waves sunrise" (string)
 
 Return ONLY the JSON array, no other text.
 """
@@ -103,6 +113,7 @@ def main(count: int):
     prompt = PROMPT_TEMPLATE.format(
         existing="\n".join(f"- {c}" for c in existing_captions[-40:]),
         count=count,
+        icon_names=names_for_prompt(),
     )
     raw = call_gemini(prompt)
     candidates = json.loads(raw)

@@ -12,6 +12,8 @@ import sys
 
 import requests
 
+from icon_bank import names_for_prompt
+
 GEMINI_API_KEY = os.environ["GEMINI_API_KEY"]
 MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash")
 
@@ -38,8 +40,17 @@ Return ONLY a single JSON object (no array, no other text) with these keys:
   phrase per relevant line with **double asterisks** so it renders bigger
   on screen — don't overdo it, 1-2 marked phrases total is enough.
 - "hashtags": 5 relevant hashtags, space-separated, starting with # (string)
-- "visual_keyword": 2-4 words describing a calm, universal background photo
-  mood that fits the caption, for an image search (string)
+- "icons": array with exactly ONE icon name per entry of "lines" (same order),
+  each a small illustration that visually matches that phrase. Use ONLY names
+  from this list: {icon_names}
+- "mood": exactly one of "energetic" (fired-up, push-harder, discipline, hustle,
+  comeback, winning), "sad" (heartbreak, love failure, loss, loneliness,
+  regret, healing — a quiet, melancholic feel) or "calm" (peace, patience,
+  gratitude, gentle hope). Pick what the caption truly feels like.
+- "visual_keyword": 2-4 words for a stock VIDEO search whose footage matches
+  the mood. energetic: dynamic motion, e.g. "running sunrise city", "boxing
+  training gym", "mountain climbing". sad: e.g. "rain window night", "lonely
+  road fog", "empty street evening". calm: e.g. "ocean waves sunrise" (string)
 """
 
 
@@ -49,7 +60,7 @@ def expand(raw_idea: str) -> dict:
         f"{MODEL}:generateContent?key={GEMINI_API_KEY}"
     )
     body = {
-        "contents": [{"parts": [{"text": PROMPT_TEMPLATE.format(raw_idea=raw_idea)}]}],
+        "contents": [{"parts": [{"text": PROMPT_TEMPLATE.format(raw_idea=raw_idea, icon_names=names_for_prompt())}]}],
         "generationConfig": {"response_mime_type": "application/json"},
     }
     resp = requests.post(url, json=body, timeout=120)

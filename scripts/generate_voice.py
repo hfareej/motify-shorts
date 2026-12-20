@@ -27,12 +27,20 @@ import requests
 
 TTS_MODEL = os.environ.get("GEMINI_TTS_MODEL", "gemini-3.8-flash-tts")
 TTS_VOICES = ["Charon", "Orus", "Fenrir", "Algenib"]  # deep, warm male voices
-STYLE = ("Speak as a warm, calm, deeply inspiring motivational speaker with real emotion. "
-         "Natural pacing, meaningful pauses between phrases, slightly slower than normal, "
-         "emphasise the key words. Say: ")
+MOOD_VOICES = {"energetic": ["Fenrir", "Orus", "Algenib"], "sad": ["Charon"], "calm": ["Charon", "Orus"]}
+STYLES = {
+    "energetic": ("Speak like a fired-up, powerful motivational speaker: confident, intense, "
+                  "driven, building energy and conviction, punchy emphasis on key words, "
+                  "brisk pace with short dramatic pauses. Say: "),
+    "sad": ("Speak softly and slowly, in a gentle, heavy-hearted, melancholic, intimate tone, "
+            "like comforting someone after heartbreak; lower volume, longer pauses, "
+            "a slight tremor of emotion. Say: "),
+    "calm": ("Speak as a warm, calm, deeply inspiring storyteller with real emotion, natural "
+             "pacing and meaningful pauses, emphasising the key words. Say: "),
+}
 
 
-def gemini_tts(text: str, out_path: str) -> bool:
+def gemini_tts(text: str, out_path: str, mood: str = "energetic") -> bool:
     key = os.environ.get("GEMINI_API_KEY", "").split()
     if not key:
         return False
@@ -40,10 +48,10 @@ def gemini_tts(text: str, out_path: str) -> bool:
     text = re.sub(r"\*+", "", text)
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{TTS_MODEL}:generateContent?key={key}"
     body = {
-        "contents": [{"parts": [{"text": STYLE + text}]}],
+        "contents": [{"parts": [{"text": STYLES.get(mood, STYLES["energetic"]) + text}]}],
         "generationConfig": {
             "responseModalities": ["AUDIO"],
-            "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": random.choice(TTS_VOICES)}}},
+            "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": random.choice(MOOD_VOICES.get(mood, TTS_VOICES))}}},
         },
     }
     for attempt in range(3):
@@ -100,7 +108,8 @@ if __name__ == "__main__":
     text = sys.argv[1]
     out_path = sys.argv[2]
     voice_name = sys.argv[3] if len(sys.argv) > 3 else DEFAULT_VOICE
-    if gemini_tts(text, out_path):
+    mood = sys.argv[4] if len(sys.argv) > 4 else "energetic"
+    if gemini_tts(text, out_path, mood):
         print(f"Saved expressive Gemini voice-over to {out_path}")
         sys.exit(0)
     print("Falling back to Piper")

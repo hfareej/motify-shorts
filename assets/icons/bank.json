@@ -1,0 +1,191 @@
+{
+ "activity": [
+  "energetic"
+ ],
+ "anchor": [
+  "energetic",
+  "sad",
+  "calm"
+ ],
+ "bandage": [
+  "sad"
+ ],
+ "battery-charging": [
+  "energetic"
+ ],
+ "bike": [
+  "energetic"
+ ],
+ "book-open": [
+  "energetic",
+  "calm"
+ ],
+ "brain": [
+  "energetic"
+ ],
+ "calendar-check": [
+  "energetic"
+ ],
+ "circle-check": [
+  "energetic"
+ ],
+ "clock": [
+  "sad"
+ ],
+ "cloud-drizzle": [
+  "sad"
+ ],
+ "cloud-moon": [
+  "sad"
+ ],
+ "cloud-rain": [
+  "sad"
+ ],
+ "coins": [
+  "energetic"
+ ],
+ "compass": [
+  "energetic",
+  "calm"
+ ],
+ "crown": [
+  "energetic"
+ ],
+ "dumbbell": [
+  "energetic"
+ ],
+ "feather": [
+  "sad",
+  "calm"
+ ],
+ "flag": [
+  "energetic"
+ ],
+ "flame": [
+  "energetic"
+ ],
+ "flower": [
+  "sad",
+  "calm"
+ ],
+ "footprints": [
+  "energetic"
+ ],
+ "gem": [
+  "energetic"
+ ],
+ "hand-heart": [
+  "sad",
+  "calm"
+ ],
+ "handshake": [
+  "energetic"
+ ],
+ "heart": [
+  "sad",
+  "calm"
+ ],
+ "heart-crack": [
+  "sad"
+ ],
+ "hourglass": [
+  "sad"
+ ],
+ "infinity": [
+  "energetic",
+  "calm"
+ ],
+ "key": [
+  "energetic"
+ ],
+ "leaf": [
+  "sad",
+  "calm"
+ ],
+ "lightbulb": [
+  "energetic",
+  "calm"
+ ],
+ "medal": [
+  "energetic"
+ ],
+ "moon": [
+  "sad",
+  "calm"
+ ],
+ "mountain": [
+  "energetic",
+  "calm"
+ ],
+ "pen-line": [
+  "energetic"
+ ],
+ "rocket": [
+  "energetic"
+ ],
+ "shield": [
+  "energetic"
+ ],
+ "smile": [
+  "calm"
+ ],
+ "snowflake": [
+  "sad"
+ ],
+ "sparkles": [
+  "calm"
+ ],
+ "sprout": [
+  "sad",
+  "calm"
+ ],
+ "star": [
+  "energetic",
+  "calm"
+ ],
+ "sun": [
+  "energetic",
+  "calm"
+ ],
+ "sunrise": [
+  "energetic",
+  "sad",
+  "calm"
+ ],
+ "swords": [
+  "energetic"
+ ],
+ "target": [
+  "energetic"
+ ],
+ "timer": [
+  "energetic"
+ ],
+ "trending-up": [
+  "energetic"
+ ],
+ "trophy": [
+  "energetic"
+ ],
+ "umbrella": [
+  "sad"
+ ],
+ "users": [
+  "energetic"
+ ],
+ "wallet": [
+  "energetic"
+ ],
+ "waves": [
+  "sad",
+  "calm"
+ ],
+ "wind": [
+  "energetic",
+  "sad",
+  "calm"
+ ],
+ "zap": [
+  "energetic"
+ ]
+}
