@@ -18,9 +18,15 @@ import google.oauth2.credentials
 import googleapiclient.discovery
 import googleapiclient.http
 
-YT_CLIENT_ID = os.environ["YT_CLIENT_ID"]
-YT_CLIENT_SECRET = os.environ["YT_CLIENT_SECRET"]
-YT_REFRESH_TOKEN = os.environ["YT_REFRESH_TOKEN"]
+def _clean(name: str) -> str:
+    """Tolerate stray whitespace / 'Value:' prefixes accidentally pasted into secrets."""
+    parts = os.environ[name].split()
+    return parts[-1] if parts else ""
+
+
+YT_CLIENT_ID = _clean("YT_CLIENT_ID")
+YT_CLIENT_SECRET = _clean("YT_CLIENT_SECRET")
+YT_REFRESH_TOKEN = _clean("YT_REFRESH_TOKEN")
 
 
 def get_service():
