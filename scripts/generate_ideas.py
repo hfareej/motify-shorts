@@ -30,7 +30,7 @@ import sys
 import requests
 
 GEMINI_API_KEY = os.environ["GEMINI_API_KEY"]
-MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.0-flash")
+MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash")
 IDEAS_PATH = os.path.join(os.path.dirname(__file__), "..", "content", "ideas.json")
 REVIEW_PATH = os.path.join(os.path.dirname(__file__), "..", "content", "ideas_review.json")
 
