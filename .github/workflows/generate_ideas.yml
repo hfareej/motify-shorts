@@ -1,0 +1,38 @@
+name: Weekly Idea Generation
+
+# Tops up content/ideas_review.json with new candidate captions every
+# Sunday, so the idea bank keeps growing without you writing every single
+# one by hand. It does NOT touch ideas.json directly — you review and
+# promote the good ones yourself (see README "Growing the idea bank").
+on:
+  schedule:
+    - cron: "0 5 * * 0"   # Sunday 10:30 AM Sri Lanka time
+  workflow_dispatch: {}
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install requests
+      - name: Generate candidate ideas
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python scripts/generate_ideas.py 15
+      - name: Commit review file
+        run: |
+          git config user.name "motIFY-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add content/ideas_review.json
+          git diff --cached --quiet || git commit -m "Weekly idea candidates for review"
+          git push
+      - name: Notify
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python scripts/notify_telegram.py "motIFY: new idea candidates are waiting in content/ideas_review.json — review and move the good ones into content/ideas.json."

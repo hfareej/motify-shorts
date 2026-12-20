@@ -1,0 +1,50 @@
+name: Feed a New Idea (On-Demand)
+
+# When you spot a good new motivation idea (a theme, a rough thought, or a
+# full quote), come here: Actions tab -> "Feed a New Idea (On-Demand)" ->
+# "Run workflow" -> paste it into the box -> Run. It expands your idea into
+# a finished caption, generates a video, posts it to Facebook + YouTube
+# RIGHT AWAY (not waiting for the daily schedule), and saves it into
+# content/ideas.json so it also joins the regular 3x/day rotation forever.
+on:
+  workflow_dispatch:
+    inputs:
+      raw_idea:
+        description: "Your idea — a rough thought, a theme (e.g. 'love failure'), or a full quote"
+        required: true
+        type: string
+
+jobs:
+  post-now:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: pip install -r requirements.txt
+      - name: Expand idea, generate video, post now
+        working-directory: scripts
+        env:
+          BRAND_TEXT: ${{ vars.BRAND_TEXT }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_ACCESS_TOKEN: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python manual_post.py "${{ inputs.raw_idea }}"
+      - name: Commit the new idea into ideas.json
+        run: |
+          git config user.name "motIFY-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add content/ideas.json
+          git diff --cached --quiet || git commit -m "Add manually-fed idea"
+          git push

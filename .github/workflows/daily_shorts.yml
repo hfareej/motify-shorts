@@ -1,0 +1,51 @@
+name: Daily Shorts Automation
+
+# Runs 3x a day automatically — no Claude, no cloud assistant, no human
+# click needed. Times are UTC; Sri Lanka is UTC+5:30.
+#   03:00 UTC -> 8:30 AM  Sri Lanka
+#   09:00 UTC -> 2:30 PM  Sri Lanka
+#   15:00 UTC -> 8:30 PM  Sri Lanka
+on:
+  schedule:
+    - cron: "0 3 * * *"
+    - cron: "0 9 * * *"
+    - cron: "0 15 * * *"
+  workflow_dispatch: {}   # lets you trigger a run manually from the Actions tab
+
+jobs:
+  post-video:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Work out which run slot this is (0, 1 or 2)
+        id: slot
+        run: |
+          HOUR=$(date -u +%H)
+          if [ "$HOUR" = "03" ]; then echo "slot=0" >> "$GITHUB_OUTPUT";
+          elif [ "$HOUR" = "09" ]; then echo "slot=1" >> "$GITHUB_OUTPUT";
+          else echo "slot=2" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Run the pipeline
+        env:
+          RUN_SLOT: ${{ steps.slot.outputs.slot }}
+          BRAND_TEXT: ${{ vars.BRAND_TEXT }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_ACCESS_TOKEN: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python scripts/main.py
