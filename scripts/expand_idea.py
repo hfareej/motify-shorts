@@ -13,7 +13,7 @@ import sys
 import requests
 
 GEMINI_API_KEY = os.environ["GEMINI_API_KEY"]
-MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
+MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.0-flash")
 
 PROMPT_TEMPLATE = """You write short motivational captions for a faceless
 Instagram/Facebook/YouTube Shorts channel called "motIFY". The pattern that
