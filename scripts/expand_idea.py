@@ -52,7 +52,7 @@ def expand(raw_idea: str) -> dict:
         "contents": [{"parts": [{"text": PROMPT_TEMPLATE.format(raw_idea=raw_idea)}]}],
         "generationConfig": {"response_mime_type": "application/json"},
     }
-    resp = requests.post(url, json=body, timeout=60)
+    resp = requests.post(url, json=body, timeout=120)
     resp.raise_for_status()
     text = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
     return json.loads(text)
