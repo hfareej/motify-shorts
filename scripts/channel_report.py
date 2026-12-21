@@ -106,7 +106,12 @@ def build_message(today, cur, prev, prev_date, notes):
 def main():
     today = dt.date.today().isoformat()
     cur, notes = yt_stats(clean(os.environ["YT_API_KEY"])), []
-    pages = json.loads(os.environ.get("FB_PAGES") or "[]")
+    raw = (os.environ.get("FB_PAGES") or "").strip()
+    try:
+        pages = json.loads(raw or "[]")
+    except Exception:
+        print("FB_PAGES invalid JSON: len=%d first=%r" % (len(raw), raw[:1]))
+        pages = []
     if pages:
         fb, notes = fb_stats(pages)
         cur.update(fb)
