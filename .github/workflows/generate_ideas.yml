@@ -35,4 +35,5 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python scripts/notify_telegram.py "motIFY: new idea candidates are waiting in content/ideas_review.json — review and move the good ones into content/ideas.json."
+        run: |
+          python scripts/notify_telegram.py "motIFY - new idea candidates are waiting in content/ideas_review.json. Review and move the good ones into content/ideas.json."
